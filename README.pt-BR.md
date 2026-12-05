@@ -11,6 +11,28 @@ reescrever arquivos de configuração.
 
 <p align="center"><img src="docs/images/menu.png" alt="O menu music-studio (Super+Ctrl+M)" width="640"></p>
 
+## Por que este projeto existe
+
+Eu queria experimentar fazer música e, antes de comprar qualquer coisa, fui pesquisar o que já existe de software
+livre e gratuito. Descobri muita coisa: DAWs completas, sintetizadores e efeitos de verdade, ambientes de live coding
+e gigabytes de sons com licenças que deixam você publicar o que criar. Só faltava um jeito de juntar tudo isso no
+Omarchy e simplesmente funcionar, sem brigar com o sistema de áudio. Este repositório transforma essa pesquisa numa
+instalação só.
+
+Ele foi pensado para dois tipos de pessoa:
+
+- **Quem quer experimentar:** abra o menu, escolha um app e siga o [tutorial do primeiro beat](docs/FIRST-BEAT-LMMS.md),
+  ou digite um padrão no Strudel e ouça na hora. Não há nada para comprar nem conta para criar.
+- **Quem quer produzir:** o Ardour para gravar e mixar, um perfil de áudio de baixa latência, permissões de tempo real,
+  uma biblioteca de sons que pode ser usada em vídeos monetizados e pastas já organizadas para projetos e exportações.
+
+**Feito para trabalhar com agentes de IA.** Tudo aqui é texto puro e roda pela linha de comando. As etapas da
+instalação podem rodar uma de cada vez, um agente consegue ler a saída do `studio-diag` e consegue escrever os
+formatos dos projetos: o XML `.mmp` do LMMS, arquivos MIDI, scripts Lua do Ardour e código para Strudel, Sonic Pi e
+SuperCollider. Você pode pedir a um agente de programação, como o Claude Code, que confira a instalação, resolva um
+problema de roteamento, programe um padrão de bateria ou comece um projeto, e ele tem tudo de que precisa. Este
+studio foi montado assim.
+
 ## O que vem
 
 | | |

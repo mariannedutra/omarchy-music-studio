@@ -11,6 +11,26 @@ rewritten.
 
 <p align="center"><img src="docs/images/menu.png" alt="The music-studio menu (Super+Ctrl+M)" width="640"></p>
 
+## Why this exists
+
+I wanted to try making music, and before buying anything I went looking for what open-source and free software
+already offers. There was a lot: full DAWs, serious synths and effects, live-coding environments, and gigabytes of
+sounds with licenses that let you publish what you make. What was missing was a way to put it all together on Omarchy
+that just works, without fighting the audio stack. This repo turns that research into a single install.
+
+It is meant for two kinds of people:
+
+- **If you want to experiment:** open the menu, pick an app and follow the [first-beat tutorial](docs/FIRST-BEAT-LMMS.md),
+  or type a pattern in Strudel and hear it right away. There is nothing to buy and no account to create.
+- **If you want to produce:** Ardour for recording and mixing, a low-latency audio profile, realtime permissions,
+  a sound library you can use in monetized videos, and folders already set up for projects and exports.
+
+**Built to work with AI agents.** Everything here is plain text and runs from the command line. The install steps
+can run one at a time, an agent can read the output of `studio-diag`, and an agent can write the project formats:
+LMMS `.mmp` XML, MIDI files, Ardour Lua scripts, and code for Strudel, Sonic Pi and SuperCollider. You can ask a
+coding agent such as Claude Code to check your setup, fix a routing problem, program a drum pattern or start a
+project, and it has everything it needs. This studio was built that way.
+
 ## What you get
 
 | | |
