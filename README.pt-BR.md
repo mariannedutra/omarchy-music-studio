@@ -1,11 +1,15 @@
 # Omarchy Music Studio
 
+![Omarchy Music Studio](docs/images/banner.png)
+
 Transforme um [Omarchy](https://omarchy.org) numa estação de produção musical: DAWs, sintetizadores, efeitos,
 live coding, uma biblioteca de sons gratuita que pode ser usada em vídeos monetizados, perfis de áudio de baixa
 latência e um menu no teclado. Tudo roda no PipeWire que já vem no Omarchy, sem outro servidor de áudio e sem
 reescrever arquivos de configuração.
 
 🇺🇸 [Read in English](README.md) · A documentação detalhada (`docs/`) está em inglês.
+
+<p align="center"><img src="docs/images/menu.png" alt="O menu music-studio (Super+Ctrl+M)" width="640"></p>
 
 ## O que vem
 
@@ -19,6 +23,12 @@ reescrever arquivos de configuração.
 | **Sons** | ~4 GB de instrumentos e samples CC0 ou de licença permissiva, mais kits de bateria, texturas e loops originais sintetizados na hora. [Licenças](docs/SOUND-LIBRARY-LICENSES.md) |
 | **Integração** | Menu `music-studio`, launcher, atalhos, permissões de tempo real, `studio-mode` e `studio-diag` |
 
+## Como tudo se conecta
+
+![Roteamento de áudio: apps → PipeWire → saídas](docs/images/routing.png)
+
+Todo app fala com o PipeWire que já roda no Omarchy, pela API JACK ou Pulse. O `studio-mode` só muda o tamanho do buffer em tempo de execução, então dá sempre para voltar.
+
 ## Instalação
 
 ```bash
@@ -29,6 +39,12 @@ cd ~/Projects/omarchy-music-studio
 
 Depois **reinicie**, ou faça logout e login, para o grupo `realtime` valer. Rode `studio-diag`: todas as linhas
 devem aparecer com ✔.
+
+<details><summary>Como fica o <code>studio-diag</code></summary>
+
+![Saída do studio-diag](docs/images/studio-diag.png)
+
+</details>
 
 O `install.sh` roda estas etapas em ordem, e cada uma pode ser rodada sozinha:
 
@@ -74,6 +90,8 @@ fixa o buffer em 256 samples a 48 kHz (≈ 5,3 ms), para tocar instrumentos virt
 - **Seu primeiro beat no LMMS:** siga [docs/FIRST-BEAT-LMMS.md](docs/FIRST-BEAT-LMMS.md). A dica de ouro é programar
   a bateria no **Beat/Bassline Editor**. No Song Editor, cada quadradinho é um compasso inteiro, e os padrões criados
   ali começam vazios.
+
+  ![O loop do tutorial no LMMS](docs/images/lmms-first-beat.png)
 
 ## Desinstalar
 

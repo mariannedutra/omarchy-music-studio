@@ -1,5 +1,7 @@
 # Omarchy Music Studio
 
+![Omarchy Music Studio](docs/images/banner.png)
+
 Turn an [Omarchy](https://omarchy.org) machine into a music production workstation: DAWs, synths, effects,
 live coding, a free sound library you can use in monetized videos, low-latency audio profiles and a
 keyboard-driven menu. All of it runs on Omarchy's PipeWire, with no extra audio server and no config files
@@ -7,21 +9,7 @@ rewritten.
 
 🇧🇷 [Leia em português](README.pt-BR.md)
 
-```
-┌ Music Studio ─────────────────────────────┐
-│ Profile: Desktop — dynamic buffer         │
-└───────────────────────────────────────────┘
-> 🎚  Ardour            — main DAW
-  🥁  LMMS              — beats and electronic
-  🪘  Hydrogen          — drum machine
-  🔌  Carla             — plugin rack
-  🕸  qpwgraph          — audio/MIDI routing
-  🌀  Strudel           — live coding in the browser
-  💎  Sonic Pi          — live coding
-  ...
-  ⚡  Audio profile     — Studio / Desktop
-  🩺  Audio diagnostics
-```
+<p align="center"><img src="docs/images/menu.png" alt="The music-studio menu (Super+Ctrl+M)" width="640"></p>
 
 ## What you get
 
@@ -35,6 +23,12 @@ rewritten.
 | **Sounds** | ~4 GB of CC0 / permissive instruments and samples, plus original drum kits, textures and loops synthesized locally. [Licenses](docs/SOUND-LIBRARY-LICENSES.md) |
 | **Omarchy integration** | `music-studio` menu, launcher, keybindings, realtime permissions, `studio-mode` and `studio-diag` |
 
+## How it fits together
+
+![Audio routing: apps → PipeWire → outputs](docs/images/routing.png)
+
+Every app talks to the PipeWire that already runs on Omarchy, through its JACK or Pulse API. `studio-mode` only changes the buffer size at runtime, so you can always switch back.
+
 ## Install
 
 ```bash
@@ -45,6 +39,12 @@ cd ~/Projects/omarchy-music-studio
 
 Then **reboot**, or log out and back in, so the `realtime` group takes effect. Run `studio-diag`: every line
 should show ✔.
+
+<details><summary>What <code>studio-diag</code> looks like</summary>
+
+![studio-diag output](docs/images/studio-diag.png)
+
+</details>
 
 `install.sh` runs these steps in order, and you can run any of them on its own:
 
@@ -86,6 +86,9 @@ buffer with `studio-mode test 20` while a real project plays.
 
 - [Guide](docs/GUIDE.md): first Ardour setup, workflows (beats, synthwave, recording, film score, mixing), troubleshooting
 - [Your first beat in LMMS](docs/FIRST-BEAT-LMMS.md): a three-layer loop, step by step
+
+  ![The first-beat loop in LMMS](docs/images/lmms-first-beat.png)
+
 - [Packages and decisions](docs/PACKAGES.md): what is installed, from where, and what was left out on purpose
 - [Sound library licenses](docs/SOUND-LIBRARY-LICENSES.md)
 

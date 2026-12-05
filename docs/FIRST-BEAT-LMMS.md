@@ -3,6 +3,8 @@
 A 4-bar lo-fi loop at 85 BPM with three layers: drums, electric piano chords and vinyl crackle.
 It uses the samples from `./install.sh samples`.
 
+![The finished loop in LMMS, with a bass line and the open hat from "Next ideas" added](images/lmms-first-beat.png)
+
 ## 0. Setup
 - At the top of the window, change the **tempo** from 140 to **85** (drag the number down, or double-click and type).
 - In the left sidebar, click the **home** icon and browse to `Music/Studio/Samples`. You drag sounds from here.
