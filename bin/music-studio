@@ -1,0 +1,121 @@
+#!/usr/bin/env bash
+# music-studio — menu for the music production workstation (uses gum, which ships with Omarchy).
+#   music-studio            open the menu
+#   music-studio <item>     open an item directly (ardour, lmms, hydrogen, carla, qpwgraph, strudel,
+#                           sonic-pi, supercollider, puredata, zrythm, audacity,
+#                           projects, samples, diag, mode, docs)
+set -uo pipefail
+
+S="${STUDIO_DIR:-$HOME/Music/Studio}"
+BIN="$(dirname "$(readlink -f "$0")")"
+REPO="$(dirname "$BIN")"
+
+has() { command -v "$1" >/dev/null 2>&1; }
+
+launch() {  # launch <binary> [args...] — GUI detached from the terminal, via uwsm like Omarchy does
+  if ! has "$1"; then
+    gum style --foreground 1 "✘ $1 is not installed. Run: $REPO/install.sh packages"
+    return 1
+  fi
+  setsid -f uwsm-app -- "$@" >/dev/null 2>&1
+}
+
+open_dir() { mkdir -p "$1"; setsid -f xdg-open "$1" >/dev/null 2>&1; }
+
+pause() { gum style --faint "Press Enter to go back"; read -r _; }
+
+sonic_pi() {
+  if has sonic-pi; then launch sonic-pi
+  elif flatpak info net.sonic_pi.SonicPi >/dev/null 2>&1 || flatpak info --user net.sonic_pi.SonicPi >/dev/null 2>&1; then
+    setsid -f uwsm-app -- flatpak run net.sonic_pi.SonicPi >/dev/null 2>&1
+  else gum style --foreground 1 "✘ Sonic Pi not installed (install.sh aur)"; return 1; fi
+}
+
+strudel() {
+  local choice
+  choice=$(gum choose --header "Strudel" "Browser (strudel.cc)" "Local (official clone, offline)" "Patterns folder") || return 0
+  case "$choice" in
+    Browser*) setsid -f omarchy-launch-webapp "https://strudel.cc/" >/dev/null 2>&1 ;;
+    Local*)   "$BIN/strudel-local" ;;
+    Patterns*) open_dir "$S/LiveCoding/Strudel" ;;
+  esac
+}
+
+audio_mode() {
+  "$BIN/studio-mode" status
+  local choice
+  choice=$(gum choose --header "Audio profile" \
+    "Studio 256 (recommended)" "Studio 128 (low latency)" "Studio 512 (heavy projects)" \
+    "Desktop (default)" "Test buffers 128/256/512") || return 0
+  case "$choice" in
+    "Studio 256"*) "$BIN/studio-mode" studio 256 ;;
+    "Studio 128"*) "$BIN/studio-mode" studio 128 ;;
+    "Studio 512"*) "$BIN/studio-mode" studio 512 ;;
+    Desktop*)      "$BIN/studio-mode" desktop ;;
+    Test*)         "$BIN/studio-mode" test 15 ;;
+  esac
+  pause
+}
+
+docs() {
+  local f
+  f=$(cd "$REPO" && gum choose --header "Documentation" README.md README.pt-BR.md docs/*.md) || return 0
+  bat --paging=always --style=plain --language=markdown "$REPO/$f" 2>/dev/null || less "$REPO/$f"
+}
+
+run_item() {
+  case "$1" in
+    ardour)        launch ardour9 ;;
+    lmms)          launch lmms ;;
+    hydrogen)      launch hydrogen ;;
+    carla)         launch carla ;;
+    qpwgraph)      launch qpwgraph ;;
+    strudel)       strudel ;;
+    sonic-pi)      sonic_pi ;;
+    supercollider) launch scide ;;
+    puredata)      launch pd ;;
+    zrythm)        setsid -f uwsm-app -- flatpak run org.zrythm.Zrythm >/dev/null 2>&1 ;;
+    audacity)      launch audacity ;;
+    projects)      open_dir "$S/Projects" ;;
+    samples)       open_dir "$S/Samples" ;;
+    diag)          "$BIN/studio-diag"; pause ;;
+    mode)          audio_mode ;;
+    docs)          docs ;;
+    *) echo "unknown item: $1"; return 2 ;;
+  esac
+}
+
+if (( $# )); then run_item "$1"; exit $?; fi
+
+ITEMS=(
+  "🎚  Ardour            — main DAW|ardour"
+  "🥁  LMMS              — beats and electronic|lmms"
+  "🪘  Hydrogen          — drum machine|hydrogen"
+  "🔌  Carla             — plugin rack|carla"
+  "🕸  qpwgraph          — audio/MIDI routing|qpwgraph"
+  "🌀  Strudel           — live coding in the browser|strudel"
+  "💎  Sonic Pi          — live coding|sonic-pi"
+  "🔊  SuperCollider     — programmatic synthesis|supercollider"
+  "🧩  Pure Data         — visual patching|puredata"
+  "🧪  Zrythm            — experimental DAW|zrythm"
+  "✂️  Audacity          — audio editing|audacity"
+  "📁  Projects|projects"
+  "🎵  Samples|samples"
+  "⚡  Audio profile     — Studio / Desktop|mode"
+  "🩺  Audio diagnostics|diag"
+  "📖  Documentation|docs"
+  "🚪  Quit|quit"
+)
+
+while true; do
+  clear
+  gum style --border rounded --padding "0 2" --bold "Music Studio" \
+    "$("$BIN/studio-mode" status | head -1)"
+  choice=$(printf '%s\n' "${ITEMS[@]%%|*}" | gum choose --height 20) || exit 0
+  key=""
+  for it in "${ITEMS[@]}"; do
+    if [[ "${it%%|*}" == "$choice" ]]; then key="${it##*|}"; break; fi
+  done
+  [[ "$key" == quit ]] && exit 0
+  run_item "$key" || pause
+done

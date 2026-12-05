@@ -1,0 +1,7 @@
+# Downloaded / generated content never goes in the repo
+strudel-src/
+node_modules/
+*.wav
+*.flac
+*.sf2
+.strudel-local.log

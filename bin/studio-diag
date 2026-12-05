@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# studio-diag — audio workstation check (read-only, no sudo).
+set -uo pipefail
+
+ok()   { printf '  \033[32m✔\033[0m %s\n' "$*"; }
+warn() { printf '  \033[33m!\033[0m %s\n' "$*"; }
+bad()  { printf '  \033[31m✘\033[0m %s\n' "$*"; }
+h()    { printf '\n\033[1;36m%s\033[0m\n' "$*"; }
+
+BIN="$(dirname "$(readlink -f "$0")")"
+
+h "Audio server"
+for s in pipewire pipewire-pulse wireplumber; do
+  systemctl --user is-active -q "$s" && ok "$s active" || bad "$s inactive"
+done
+pactl info 2>/dev/null | sed -n 's/^Server Name: /  server: /p'
+pacman -Qq pipewire-jack >/dev/null 2>&1 && ok "JACK via pipewire-jack" || bad "pipewire-jack missing"
+for c in jack2 jack pulseaudio; do pacman -Qq | grep -qx "$c" && warn "competing server installed: $c"; done
+
+h "Profile and latency"
+"$BIN/studio-mode" status | sed 's/^/  /'
+
+h "Realtime"
+id -nG | grep -qw realtime && ok "user is in the realtime group" \
+  || warn "not in the realtime group (run: install.sh realtime, then log out and back in)"
+[[ "$(ulimit -r)" =~ ^(unlimited|[1-9][0-9]*)$ ]] && ok "rtprio limit: $(ulimit -r)" || warn "rtprio limit: $(ulimit -r)"
+ok "memlock: $(ulimit -l)"
+systemctl is-active -q rtkit-daemon && ok "rtkit active" || warn "rtkit inactive"
+pid=$(pgrep -u "$USER" -x pipewire | head -1)
+[[ -n "$pid" ]] && ps -L -o cls=,rtprio=,comm= -p "$pid" | awk '$1=="FF"||$1=="RR"{f=1; print "  ✔ PipeWire RT thread: "$0} END{if(!f) print "  ! PipeWire has no RT thread"}'
+gov=$(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null || echo "?")
+echo "  CPU governor: $gov"
+grep -q 'preempt=full' /proc/cmdline && ok "kernel preempt=full" || echo "  kernel: $(uname -r) (PREEMPT_DYNAMIC; preempt=full is optional, not required)"
+
+h "Outputs"
+pactl list short sinks | awk '{print "  "$2"  ["$4" "$5" "$6"] "$7}'
+echo "  default: $(pactl get-default-sink)"
+h "Inputs"
+pactl list short sources | grep -v '\.monitor' | awk '{print "  "$2"  ["$4" "$5" "$6"] "$7}'
+echo "  default: $(pactl get-default-source)"
+
+h "MIDI"
+if aconnect -l 2>/dev/null | grep -E "^client [0-9]+:" | grep -v -E "System|Midi Through|PipeWire" ; then
+  ok "MIDI devices above"
+else
+  warn "no MIDI controller connected (plug one in and run again)"
+fi
+pw-link -o 2>/dev/null | grep -i midi | sed 's/^/  port: /' | head -10
+
+h "Installed plugins"
+for d in /usr/lib/lv2 /usr/lib/vst3 /usr/lib/clap; do
+  [[ -d "$d" ]] && printf '  %-14s %3d bundles\n' "$d" "$(find "$d" -maxdepth 1 -mindepth 1 | wc -l)"
+done
+
+h "Applications"
+for b in ardour9 lmms hydrogen carla qpwgraph scide pd sonic-pi audacity guitarix; do
+  command -v "$b" >/dev/null && ok "$b" || warn "$b not found"
+done
+flatpak info --user org.zrythm.Zrythm >/dev/null 2>&1 && ok "zrythm (flatpak)" || warn "zrythm (flatpak) not installed"
+
+h "Xruns (snapshot)"
+pw-top -b -n 2 2>/dev/null | awk '$2 ~ /^[0-9]+$/ && $9>0 {print "  "$9" xruns  "$NF; f=1} END{if(!f) print "  ✔ no xruns recorded"}'
+echo

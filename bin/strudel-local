@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# strudel-local — run Strudel locally from the OFFICIAL repository (codeberg.org/uzu/strudel, AGPL-3.0).
+# On demand: the first run makes a shallow clone and installs dependencies (~1 GB of node_modules).
+#
+#   strudel-local          start on http://127.0.0.1:4321 and open it as a web app
+#   strudel-local update   update the clone and its dependencies
+#   strudel-local remove   delete the local clone (frees the space)
+#
+# Security: the server listens on 127.0.0.1 only (the upstream script would use 0.0.0.0 / LAN).
+# pnpm 10 does not run dependency install scripts by default.
+set -euo pipefail
+
+S="${STUDIO_DIR:-$HOME/Music/Studio}"
+SRC="$S/LiveCoding/Strudel/strudel-src"
+LOG="$S/LiveCoding/Strudel/.strudel-local.log"
+REPO="https://codeberg.org/uzu/strudel.git"
+PORT=4321
+
+pnpm_cmd() {
+  local ver
+  ver=$(python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1]))["packageManager"].split("@")[1])' "$SRC/package.json")
+  npx -y "pnpm@$ver" "$@"   # version pinned by the project itself
+}
+
+setup() {
+  if [[ ! -d "$SRC/.git" ]]; then
+    echo "Cloning official Strudel into $SRC ..."
+    mkdir -p "$(dirname "$SRC")"
+    git clone --depth 1 "$REPO" "$SRC"
+  fi
+  if [[ ! -d "$SRC/node_modules" ]]; then
+    echo "Installing dependencies (pnpm)..."
+    (cd "$SRC" && pnpm_cmd install --frozen-lockfile)
+  fi
+}
+
+case "${1:-start}" in
+  start)
+    setup
+    if ! curl -fs "http://127.0.0.1:$PORT" >/dev/null; then
+      (cd "$SRC" && pnpm_cmd run jsdoc-json >/dev/null)
+      (cd "$SRC/website" && setsid -f "$SRC/node_modules/.bin/astro" dev --host 127.0.0.1 --port "$PORT" \
+          >"$LOG" 2>&1) || \
+      (cd "$SRC/website" && setsid -f npx astro dev --host 127.0.0.1 --port "$PORT" >"$LOG" 2>&1)
+      echo -n "Waiting for the server"
+      for _ in $(seq 60); do curl -fs "http://127.0.0.1:$PORT" >/dev/null && break; echo -n .; sleep 1; done; echo
+    fi
+    setsid -f omarchy-launch-webapp "http://127.0.0.1:$PORT/" >/dev/null 2>&1
+    echo "Local Strudel at http://127.0.0.1:$PORT (log: $LOG)"
+    echo "Stop it: pkill -f 'astro dev --host 127.0.0.1 --port $PORT'"
+    ;;
+  update) git -C "$SRC" pull --ff-only && (cd "$SRC" && pnpm_cmd install --frozen-lockfile) ;;
+  remove) pkill -f "astro dev --host 127.0.0.1 --port $PORT" || true; rm -rf "$SRC"; echo "Removed." ;;
+  *) sed -n '2,9p' "$0"; exit 2 ;;
+esac

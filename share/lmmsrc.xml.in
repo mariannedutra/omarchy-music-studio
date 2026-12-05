@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<!DOCTYPE lmms-config-file>
+<lmms version="1.2.2">
+  <app nomsgaftersetup="1" configured="1" nommpz="0"/>
+  <audiojack channels="2" clientname="lmms"/>
+  <mixer mididev="ALSA-Sequencer (Advanced Linux Sound Architecture)" hqaudio="0" audiodev="JACK (JACK Audio Connection Kit)" framesperaudiobuffer="256"/>
+  <paths defaultsf2="/usr/share/soundfonts/FluidR3_GM.sf2" gigdir="@STUDIO@/Instruments/" backgroundartwork="" workingdir="@STUDIO@/Projects/LMMS/" stkdir="/usr/share/stk/rawwaves/" ladspadir="/usr/lib/ladspa/" vstdir="@STUDIO@/Projects/LMMS/plugins/vst/" artwork="data:/themes/default/" sf2dir="@STUDIO@/Instruments/SoundFonts/" theme="data:/themes/default/" laddir="@STUDIO@/Projects/LMMS/plugins/ladspa/"/>
+</lmms>

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Music Studio
+GenericName=Music production workstation
+Comment=Menu: Ardour, LMMS, Hydrogen, Carla, Strudel, Sonic Pi, audio profiles and diagnostics
+Exec=omarchy-launch-or-focus-tui music-studio
+Terminal=false
+Type=Application
+Icon=applications-multimedia
+Categories=AudioVideo;Audio;Music;
+Keywords=music;daw;audio;studio;
+StartupNotify=false
