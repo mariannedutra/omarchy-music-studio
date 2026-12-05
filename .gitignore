@@ -5,3 +5,4 @@ node_modules/
 *.flac
 *.sf2
 .strudel-local.log
+__pycache__/
